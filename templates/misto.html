@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block titulek %}{{ misto['nazev'] }}{% endblock %}
+
+{% block obsah %}
+<h1>{{ misto['nazev'] }}</h1>
+
+
+<h2>Historie nálezů</h2>
+{% if nalezy %}
+<table>
+    <tr><th>Datum</th><th>Název</th><th>Poznámka</th></tr>
+    {% for nalez in nalezy %}
+    <tr>
+        <td>{{ nalez['datum'] }}</td>
+        <td>{{ nalez['nazev'] }}</td>
+        <td>{{ vynech_none(nalez['poznamka']) }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>Zatím nejsou hlášeny žádné nálezy.</p>
+{% endif %}
+
+<p><a href="{{ url_for('index') }}">← zpět na seznam</a></p>
+{% endblock %}

@@ -20,71 +20,80 @@ def get_db():
     db.execute("PRAGMA foreign_keys = ON")  # bez toho SQLite cizí klíče nehlídá
     return db
 
+def vynech_none(hodnota:str|None):
+    if hodnota is None:
+        return ""
+    return hodnota
+
+def formatuj_datum(datum:str):
+    rok, mesic, den = datum.split("-")
+    return ".".join([den, mesic, rok])
+
 
 # ---------- Seznam: READ všech záznamů ----------
 @app.route("/")
 def index():
     db = get_db()
-    knihy = db.execute(
-        "SELECT id, nazev, autor, rok, dostupna FROM knihy ORDER BY nazev"
+    mista = db.execute(
+        "SELECT id, nazev FROM mista ORDER BY id"
     ).fetchall()
     db.close()
-    return render_template("index.html", knihy=knihy)
+    return render_template("index.html", mista=mista)
 
 
 # ---------- Detail: READ jednoho záznamu podle id v URL ----------
-@app.route("/kniha/<int:kniha_id>")
-def kniha(kniha_id):
+@app.route("/misto/<int:misto_id>")
+def misto(misto_id):
     db = get_db()
-    kniha = db.execute(
-        "SELECT * FROM knihy WHERE id = ?", (kniha_id,)
+    misto = db.execute(
+        "SELECT * FROM mista WHERE id = ?", (misto_id,)
     ).fetchone()
 
-    if kniha is None:
+    if misto is None:
         db.close()
         abort(404)  # kniha s tímto id neexistuje
 
     # JOIN: místo čísla ctenar_id chceme zobrazit jméno čtenáře
-    vypujcky = db.execute(
+    nalezy = db.execute(
         """
-        SELECT v.datum_vypujcky, c.jmeno, c.trida
-        FROM vypujcky AS v
-        JOIN ctenari AS c ON c.id = v.ctenar_id
-        WHERE v.kniha_id = ?
-        ORDER BY v.datum_vypujcky DESC
+        SELECT nalezy.id, nalezy.nazev, datum, poznamka
+        FROM nalezy JOIN mista ON
+        nalezy.id_mista = mista.id
+        WHERE mista.id = ?
+        ORDER BY datum
         """,
-        (kniha_id,),
+        (misto_id,),
     ).fetchall()
     db.close()
-    return render_template("kniha.html", kniha=kniha, vypujcky=vypujcky)
+    return render_template("misto.html", misto=misto, nalezy=nalezy, vynech_none=vynech_none)
 
 
-# ---------- Seznam s JOINem přes tři tabulky ----------
-@app.route("/vypujcky")
-def vypujcky():
-    db = get_db()
-    radky = db.execute(
-        """
-        SELECT v.datum_vypujcky, k.id AS kniha_id, k.nazev, c.jmeno, c.trida
-        FROM vypujcky AS v
-        JOIN knihy   AS k ON k.id = v.kniha_id
-        JOIN ctenari AS c ON c.id = v.ctenar_id
-        ORDER BY v.datum_vypujcky DESC
-        """
-    ).fetchall()
-    db.close()
-    return render_template("vypujcky.html", vypujcky=radky)
-
-@app.route("/ctenari")
-def ctenari():
-    db = get_db()
-    ctenari = db.execute(
-        """
-        SELECT jmeno, trida FROM ctenari
-        """
-    ).fetchall()
-    db.close()
-    return render_template("ctenar.html", ctenari=ctenari)
+## ---------- Seznam s JOINem přes tři tabulky ----------
+#@app.route("/vypujcky")
+#def vypujcky():
+#    db = get_db()
+#    radky = db.execute(
+#        """
+#        SELECT v.datum_vypujcky, k.id AS kniha_id, k.nazev, c.jmeno, c.trida
+#        FROM vypujcky AS v
+#        JOIN knihy   AS k ON k.id = v.kniha_id
+#        JOIN ctenari AS c ON c.id = v.ctenar_id
+#        ORDER BY v.datum_vypujcky DESC
+#        """
+#    ).fetchall()
+#    db.close()
+#    return render_template("vypujcky.html", vypujcky=radky)
+#
+#@app.route("/ctenari")
+#def ctenari():
+#    db = get_db()
+#    ctenari = db.execute(
+#        """
+#        SELECT jmeno, trida FROM ctenari
+#        """
+#    ).fetchall()
+#    db.close()
+#    return render_template("ctenar.html", ctenari=ctenari)
 
 
 if __name__ == "__main__":
