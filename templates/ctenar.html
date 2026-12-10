@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block obsah %}
+<h1>Čtenáři</h1>
+
+<table>
+    <tr>
+        <th>Jméno</th>
+        <th>Třída</th>
+        <th>Počet výpůjček</th>
+    </tr>
+    {% for ctenar in ctenari %}
+    <tr>
+        <td>{{ ctenar["jmeno"] }}</td>
+        <td>{{ ctenar["trida"] }}</td>
+        <td>?</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<p>Celkem čtenářů: {{ ctenari | length }}</p>
+{% endblock %}
+
