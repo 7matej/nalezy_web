@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block titulek %}Nálezy{% endblock %}
+
+{% block obsah %}
+<h1>Nálezy</h1>
+
+<table>
+    <tr>
+        <th>Datum</th>
+        <th>Název</th>
+        <th>Místo</th>
+        <th>Poznámka</th>
+    </tr>
+    {% for n in nalezy %}
+    <tr>
+        <td>{{ datum(n['datum']) }}</td>
+        <td>{{ n['nazev'] }}</td>
+        <td><a href="{{ url_for('misto', misto_id=n['id_mista']) }}">{{ n['misto'] }}</a></td>
+        <td>{{ if_none(n['poznamka']) }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
