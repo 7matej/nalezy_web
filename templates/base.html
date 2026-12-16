@@ -3,14 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block titulek %}Školní knihovna{% endblock %}</title>
+    <title>{% block titulek %}Evidence nálezů{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <header>
-        <strong>📚 Školní knihovna</strong>
+        <strong>📚 Evidence nálezů</strong>
         <nav>
             <a href="{{ url_for('index') }}">Místa</a>
+            <a href="{{ url_for('nalezy') }}">Nálezy</a>
         </nav>
     </header>
     <main>

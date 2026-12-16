@@ -1,4 +1,4 @@
-"""Ukázkový informační systém „Školní knihovna“ – Flask + SQLite.
+"""Ukázkový informační systém „Evidence nálezů“ – Flask + SQLite.
 
 Spuštění:
     python init_db.py     (jen poprvé nebo po změně schema.sql / data.sql)
@@ -20,12 +20,14 @@ def get_db():
     db.execute("PRAGMA foreign_keys = ON")  # bez toho SQLite cizí klíče nehlídá
     return db
 
-def vynech_none(hodnota:str|None):
+def if_none(hodnota:str|None, default=""):
     if hodnota is None:
-        return ""
+        return default
     return hodnota
 
-def formatuj_datum(datum:str):
+def datum(datum:str|None):
+    if datum is None:
+        return ""
     rok, mesic, den = datum.split("-")
     return ".".join([den, mesic, rok])
 
@@ -35,10 +37,16 @@ def formatuj_datum(datum:str):
 def index():
     db = get_db()
     mista = db.execute(
-        "SELECT id, nazev FROM mista ORDER BY id"
+        """
+        SELECT mista.id, mista.nazev, COUNT(nalezy.id) AS pocet, MAX(nalezy.datum) AS posledni
+        FROM mista
+        LEFT JOIN nalezy
+        ON id_mista = mista.id
+        GROUP BY mista.id
+        """
     ).fetchall()
     db.close()
-    return render_template("index.html", mista=mista)
+    return render_template("index.html", mista=mista, datum=datum)
 
 
 # ---------- Detail: READ jednoho záznamu podle id v URL ----------
@@ -51,9 +59,9 @@ def misto(misto_id):
 
     if misto is None:
         db.close()
-        abort(404)  # kniha s tímto id neexistuje
+        abort(404)  # místo s tímto id neexistuje
 
-    # JOIN: místo čísla ctenar_id chceme zobrazit jméno čtenáře
+    # JOIN: místo čísla id_mista chceme zobrazit jméno místa
     nalezy = db.execute(
         """
         SELECT nalezy.id, nalezy.nazev, datum, poznamka
@@ -65,25 +73,25 @@ def misto(misto_id):
         (misto_id,),
     ).fetchall()
     db.close()
-    return render_template("misto.html", misto=misto, nalezy=nalezy, vynech_none=vynech_none)
+    return render_template("misto.html", misto=misto, nalezy=nalezy, if_none=if_none, datum=datum)
 
 
-## ---------- Seznam s JOINem přes tři tabulky ----------
-#@app.route("/vypujcky")
-#def vypujcky():
-#    db = get_db()
-#    radky = db.execute(
-#        """
-#        SELECT v.datum_vypujcky, k.id AS kniha_id, k.nazev, c.jmeno, c.trida
-#        FROM vypujcky AS v
-#        JOIN knihy   AS k ON k.id = v.kniha_id
-#        JOIN ctenari AS c ON c.id = v.ctenar_id
-#        ORDER BY v.datum_vypujcky DESC
-#        """
-#    ).fetchall()
-#    db.close()
-#    return render_template("vypujcky.html", vypujcky=radky)
-#
+# ---------- Seznam s JOINem přes dvě tabulky ----------
+@app.route("/nalezy")
+def nalezy():
+    db = get_db()
+    radky = db.execute(
+        """
+        SELECT datum, n.nazev AS nazev, m.nazev AS misto, id_mista, poznamka
+        FROM nalezy AS n
+        JOIN mista as m
+        ON m.id = n.id_mista
+        ORDER BY datum
+        """
+    ).fetchall()
+    db.close()
+    return render_template("nalezy.html", nalezy=radky, datum=datum, if_none=if_none)
+
 #@app.route("/ctenari")
 #def ctenari():
 #    db = get_db()

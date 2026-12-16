@@ -6,14 +6,14 @@
 <table>
     <tr>
         <th>Název</th>
-        <th>Počet nálezů</th>
         <th>Poslední nález</th>
+        <th>Počet nálezů</th>
     </tr>
     {% for misto in mista %}
     <tr>
         <td><a href="{{ url_for('misto', misto_id=misto['id']) }}">{{ misto['nazev'] }}</a></td>
-        <td>{{ "?" }}</td>
-        <td>{{ "?" }}</td>    
+        <td>{{ datum(misto['posledni']) }}</td>
+        <td>{{ misto['pocet'] }}</td>
     </tr>
     {% endfor %}
 </table>
