@@ -97,7 +97,7 @@ def nalezy():
     return render_template("nalezy.html", nalezy=radky)
 
 @app.route("/nahrat-misto", methods=["GET", "POST"])
-def nahrat():
+def nahrat_misto():
     if request.method == "POST":
         nazev = request.form.get("nazev")
         db = get_db()
