@@ -20,11 +20,13 @@ def get_db():
     db.execute("PRAGMA foreign_keys = ON")  # bez toho SQLite cizí klíče nehlídá
     return db
 
-def if_none(hodnota:str|None, default=""):
+@app.template_filter("skip_none")
+def skip_none(hodnota:str|None):
     if hodnota is None:
-        return default
+        return ""
     return hodnota
 
+@app.template_filter("datum")
 def datum(datum:str|None):
     if datum is None:
         return ""
@@ -46,7 +48,7 @@ def index():
         """
     ).fetchall()
     db.close()
-    return render_template("index.html", mista=mista, datum=datum)
+    return render_template("index.html", mista=mista)
 
 
 # ---------- Detail: READ jednoho záznamu podle id v URL ----------
@@ -73,7 +75,7 @@ def misto(misto_id):
         (misto_id,),
     ).fetchall()
     db.close()
-    return render_template("misto.html", misto=misto, nalezy=nalezy, if_none=if_none, datum=datum)
+    return render_template("misto.html", misto=misto, nalezy=nalezy)
 
 
 # ---------- Seznam s JOINem přes dvě tabulky ----------
@@ -90,7 +92,7 @@ def nalezy():
         """
     ).fetchall()
     db.close()
-    return render_template("nalezy.html", nalezy=radky, datum=datum, if_none=if_none)
+    return render_template("nalezy.html", nalezy=radky)
 
 #@app.route("/ctenari")
 #def ctenari():

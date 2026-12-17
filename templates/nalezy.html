@@ -14,10 +14,10 @@
     </tr>
     {% for n in nalezy %}
     <tr>
-        <td>{{ datum(n['datum']) }}</td>
+        <td>{{ n['datum'] | datum }}</td>
         <td>{{ n['nazev'] }}</td>
         <td><a href="{{ url_for('misto', misto_id=n['id_mista']) }}">{{ n['misto'] }}</a></td>
-        <td>{{ if_none(n['poznamka']) }}</td>
+        <td>{{ n['poznamka'] | skip_none }}</td>
     </tr>
     {% endfor %}
 </table>

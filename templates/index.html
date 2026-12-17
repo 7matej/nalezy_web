@@ -12,7 +12,7 @@
     {% for misto in mista %}
     <tr>
         <td><a href="{{ url_for('misto', misto_id=misto['id']) }}">{{ misto['nazev'] }}</a></td>
-        <td>{{ datum(misto['posledni']) }}</td>
+        <td>{{ misto['posledni'] | datum }}</td>
         <td>{{ misto['pocet'] }}</td>
     </tr>
     {% endfor %}

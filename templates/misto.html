@@ -12,9 +12,9 @@
     <tr><th>Datum</th><th>Název</th><th>Poznámka</th></tr>
     {% for nalez in nalezy %}
     <tr>
-        <td>{{ datum(nalez['datum']) }}</td>
+        <td>{{ nalez['datum'] | datum }}</td>
         <td>{{ nalez['nazev'] }}</td>
-        <td>{{ if_none(nalez['poznamka']) }}</td>
+        <td>{{ nalez['poznamka'] | skip_none }}</td>
     </tr>
     {% endfor %}
 </table>
