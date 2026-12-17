@@ -7,7 +7,7 @@ Spuštění:
 import sqlite3
 from pathlib import Path
 
-from flask import Flask, abort, render_template, request
+from flask import Flask, abort, render_template, request, redirect, url_for
 
 #import init_db
 
@@ -103,6 +103,7 @@ def nahrat():
         db = get_db()
         db.execute("INSERT INTO mista (nazev) VALUES (?)", (nazev,))
         db.commit()
+        return redirect(url_for("index"))
 
     return render_template("formular.html")
 
