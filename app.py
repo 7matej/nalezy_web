@@ -7,9 +7,9 @@ Spuštění:
 import sqlite3
 from pathlib import Path
 
-from flask import Flask, abort, render_template
+from flask import Flask, abort, render_template, request
 
-import init_db
+#import init_db
 
 app = Flask(__name__)
 DATABAZE = Path(__file__).parent / "databaze.db"
@@ -95,6 +95,16 @@ def nalezy():
     ).fetchall()
     db.close()
     return render_template("nalezy.html", nalezy=radky)
+
+@app.route("/nahrat-misto", methods=["GET", "POST"])
+def nahrat():
+    if request.method == "POST":
+        nazev = request.form.get("nazev")
+        db = get_db()
+        db.execute("INSERT INTO mista (nazev) VALUES (?)", (nazev,))
+        db.commit()
+
+    return render_template("formular.html")
 
 #@app.route("/ctenari")
 #def ctenari():
