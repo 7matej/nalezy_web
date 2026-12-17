@@ -9,7 +9,7 @@ from pathlib import Path
 
 from flask import Flask, abort, render_template, request, redirect, url_for
 
-#import init_db
+import init_db
 
 app = Flask(__name__)
 DATABAZE = Path(__file__).parent / "databaze.db"
